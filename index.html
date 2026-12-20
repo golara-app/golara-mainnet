@@ -230,12 +230,58 @@ nav button{flex:1 0 62px;min-width:62px}
 .gnext-momentum{margin:10px 0}.gnext-mbar{display:flex;height:12px;overflow:hidden;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
 .gnext-mbar i{display:block}.gnext-mbar .h{background:var(--grn-fill)}.gnext-mbar .a{background:var(--gold-fill)}
 @media(max-width:420px){.gnext-hub{padding:12px}.gnext-actions button{flex:1}.gnext-search{flex-direction:column}}
+
+/* ===== الملف الشخصي المرتب + رسالة uid الخاصة ===== */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:10px}
+.top .brand{min-width:0}
+#profileTopBtn{justify-self:end;width:46px;height:46px;border-radius:50%;font-size:22px;flex:none}
+.top-actions{grid-column:1/-1;display:flex;gap:8px;align-items:stretch;min-width:0}
+.top-actions .icon-btn{flex:0 0 44px;height:44px}
+.top-actions #langSelect{flex:1 1 104px;min-width:0;width:auto!important;margin:0}
+.top-actions .pi-chip{flex:1 1 112px;min-width:0;white-space:normal;line-height:1.25;padding:9px 8px}
+#profile .card{margin:12px 0;padding:16px}
+#profile .big-btn{white-space:normal;line-height:1.4;min-height:48px}
+#profile .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+#profile .row button{min-width:0;white-space:normal;line-height:1.4;min-height:52px}
+#profile .stat-grid{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+#profile .set-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:13px 0}
+#profile .set-row>span:first-child{min-width:0;line-height:1.45}
+#profile .set-row select{width:min(190px,48vw)!important;max-width:100%;margin:0}
+#profile .set-row .big-btn{width:auto;margin:0;padding:9px 16px;min-height:42px}
+#profile .set-row input[type=range]{width:min(200px,48vw);margin:0}
+#profile .theme-seg{width:min(250px,56vw);max-width:100%}
+#profile .gnext-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#profile .gnext-actions button{min-height:46px;white-space:normal;line-height:1.35}
+.private-msg{border:2px solid var(--gold)!important;background:linear-gradient(160deg,rgba(245,179,1,.14),var(--card))!important}
+.private-msg[hidden]{display:none!important}
+.private-msg-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.private-msg-head .avatar{width:44px;height:44px;font-size:21px}
+.private-msg-head b{font-size:17px;display:block;line-height:1.35}
+.private-msg-head small{color:var(--mut);display:block}
+.private-msg label{display:block;font-weight:900;margin:12px 0 6px}
+.private-uid-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+#piUidField{margin:0;min-width:0;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:800;letter-spacing:.2px;background:var(--bg);border:2px dashed var(--gold);user-select:all}
+#copyPiUidBtn{border:none;border-radius:14px;padding:0 18px;background:linear-gradient(135deg,var(--btn-gold1),var(--btn-gold2));color:#1a1000;font-weight:900;cursor:pointer;min-height:48px}
+.private-msg.flash{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:420px){
+ #profileTopBtn{width:44px;height:44px}
+ .top-actions{flex-wrap:wrap}
+ .top-actions #langSelect{flex:1 1 calc(100% - 104px)}
+ .top-actions .pi-chip{flex:1 1 132px}
+ #profile .card{padding:14px}
+ #profile .set-row:not(:has(.switch)){grid-template-columns:1fr}
+ #profile .set-row:not(:has(.switch)) select,#profile .set-row input[type=range],#profile .theme-seg{width:100%!important;max-width:none}
+ #profile .set-row .big-btn{width:100%}
+ .private-uid-row{grid-template-columns:1fr}
+ #copyPiUidBtn{width:100%}
+}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body>
 <div class="toast" id="toast"></div><button id="newsAlert" type="button" onclick="openNewsAlert()" aria-live="polite"></button>
 <div class="app">
 <div class="top"><div class="brand"><img class="logo" src="logo.svg" alt="شعار GOLARA"><div><h1>GOLARA</h1><small>GOLARA ⚽ علّق، توقّع، واكسب</small></div></div>
-<button class="icon-btn" id="themeBtn" title="المظهر" aria-label="المظهر" onclick="cycleTheme()">🌙</button>
-<div style="display:flex;gap:8px"><button class="icon-btn" onclick="openSheet('notifSheet')">🔔<span class="dot" id="notifDot"></span></button>
+<button class="icon-btn" id="profileTopBtn" type="button" title="بطاقتي — الملف الشخصي" aria-label="بطاقتي — الملف الشخصي" onclick="openProfile()">👤</button>
+<div class="top-actions"><button class="icon-btn" id="themeBtn" title="المظهر" aria-label="المظهر" onclick="cycleTheme()">🌙</button>
+<button class="icon-btn" onclick="openSheet('notifSheet')" aria-label="الصافرات">🔔<span class="dot" id="notifDot"></span></button>
 <select id="langSelect" aria-label="Language" onchange="setLanguage(this.value)" style="width:auto;margin:0;padding:10px 12px;border-radius:999px;font-weight:800"><option value="ar">العربية</option><option value="en">English</option><option value="ur">اردو</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option></select><button class="pi-chip" id="installBtn" onclick="installApp()">⬇️ نزّل التطبيق</button><button class="pi-chip" id="piBtn" onclick="piLogin()">🪙 دخول Pi</button></div></div>
 <p class="note" id="piUser" style="text-align:start"></p>
 
@@ -307,7 +353,14 @@ nav button{flex:1 0 62px;min-width:62px}
 <input id="chatIn" placeholder="اكتب رأيك للمشجعين..." onkeydown="if(event.key==='Enter')sendMsg()">
 <button class="big-btn" onclick="sendMsg()">مرّر ⚽</button></div></section>
 
-<section id="profile"><div class="card" style="text-align:center">
+<section id="profile">
+<div class="card private-msg" id="piPrivateMsg" hidden aria-live="polite">
+ <div class="private-msg-head"><div class="avatar">🔒</div><div><b>رسالة خاصة لك</b><small>من إدارة GOLARA — تظهر لك وحدك بعد دخول Pi</small></div></div>
+ <p class="meta" style="white-space:normal;margin:0">هذا رمز استلام مكافأة التجربة الخاص بك. انسخه من الخانة المخصصة وأرسله لإدارة GOLARA. لا ترسل عبارة السر أو بذرة محفظتك لأي شخص.</p>
+ <label for="piUidField">رمز استلام مكافأة التجربة (uid)</label>
+ <div class="private-uid-row"><input id="piUidField" type="text" dir="ltr" readonly value="" aria-label="رمز استلام مكافأة التجربة"><button type="button" id="copyPiUidBtn" onclick="copyPiUid()">📋 نسخ الرمز</button></div>
+ <p class="note" id="piUidCopyMsg" style="margin-bottom:0"></p>
+</div><div class="card" style="text-align:center">
 <div class="avatar" style="width:76px;height:76px;font-size:36px;margin:0 auto">👤</div>
 <h3 id="profileName" style="margin:10px 0 2px">مشجع GOLARA</h3><div><span class="earn">1️⃣2️⃣ أنت تيفو 1️⃣2️⃣</span></div><div class="meta" id="profileHandle">سجّل دخولك بـPi لتفعيل ملفك</div>
 <div class="stat-grid"><div class="stat"><div class="v" id="stPts">0</div><div class="l">هدف توقعات</div></div>
@@ -2140,9 +2193,42 @@ MATCHES.forEach(function(m){[m.home,m.away].forEach(function(t){if(teams.indexOf
 if(!teams.length)return;var cur=localStorage.getItem('twelve-fav');
 sel.innerHTML='<option value="">اختر فريق قلبك</option>'+teams.map(function(t){return '<option>'+esc(t)+'</option>';}).join('');
 sel.value=cur&&teams.indexOf(cur)>=0?cur:'';}
-var piReady=false, piUser=null, piSessionToken=null;
+var piReady=false, piUser=null, piUid=null, piSessionToken=null;
 var inPiBrowser=/PiBrowser/i.test(navigator.userAgent||'');
 var piInitPromise=(async function(){try{if(window.Pi){await Pi.init({version:'2.0'});piReady=inPiBrowser;}}catch(e){}})();
+
+function openProfile(){
+ var navBtns=document.querySelectorAll('nav button');
+ var btn=navBtns[navBtns.length-1];
+ if(btn&&typeof tab==='function')tab(btn,'profile');
+ else{var s=document.getElementById('profile');if(s)s.className='on';window.scrollTo(0,0);}
+}
+function showPiUid(uid,openPrivate){
+ if(!uid)return;
+ piUid=uid;
+ try{localStorage.setItem('golara-pi-uid',uid);}catch(e){}
+ var box=document.getElementById('piPrivateMsg'),field=document.getElementById('piUidField');
+ if(field)field.value=uid;
+ if(box)box.hidden=false;
+ if(openPrivate){
+  openProfile();
+  if(box){box.classList.add('flash');setTimeout(function(){box.classList.remove('flash');},2600);box.scrollIntoView({block:'start'});}
+ }
+}
+async function copyPiUid(){
+ var field=document.getElementById('piUidField'),msg=document.getElementById('piUidCopyMsg');
+ if(!field||!field.value){toast('سجّل دخولك بـPi أولاً ليصلك رمزك في رسالتك الخاصة');return;}
+ field.focus();field.select();field.setSelectionRange(0,field.value.length);
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(field.value);
+  else document.execCommand('copy');
+  if(msg)msg.textContent='✅ نُسخ الرمز، الصقه الآن في رسالتك لإدارة GOLARA.';
+  toast('✅ نُسخ رمز استلام مكافأة التجربة');
+ }catch(e){
+  try{document.execCommand('copy');if(msg)msg.textContent='✅ نُسخ الرمز، الصقه الآن في رسالتك لإدارة GOLARA.';}
+  catch(_){if(msg)msg.textContent='الرمز محدد الآن، انسخه يدوياً من الخانة.';}
+ }
+}
 async function piLogin(){
  await piInitPromise;
  if(!piReady){toast('افتح GOLARA داخل Pi Browser لدخول الملعب بحساب Pi 🪙');return;}
@@ -2153,6 +2239,7 @@ async function piLogin(){
   var data=await res.json();
   piSessionToken=data.sessionToken;
   piUser=data.user.username;
+  showPiUid((data.user&&data.user.uid)||(auth.user&&auth.user.uid)||null,true);
   document.getElementById('piUser').textContent='أهلاً يا تيفو @'+piUser+' 1️⃣2️⃣';
   document.getElementById('piBtn').textContent='✅ متصل بـPi';
   document.getElementById('profileName').textContent='@'+piUser;
@@ -2169,7 +2256,7 @@ function piPay(amount,memo){
   onError:function(){playSound('error');toast('صار خطأ في الدفع، حاول مرة ثانية');}});
 }
 (function init(){
- restoreSettings();renderMatches();renderPredict();renderFantasy();renderCommentators();renderRooms();renderNotifs();syncProfile();syncWallet();
+ restoreSettings();try{showPiUid(localStorage.getItem('golara-pi-uid'),false);}catch(e){}renderMatches();renderPredict();renderFantasy();renderCommentators();renderRooms();renderNotifs();syncProfile();syncWallet();
  var teams=[];MATCHES.forEach(function(m){[m.home,m.away].forEach(function(t){if(teams.indexOf(t)<0)teams.push(t);});});
  document.getElementById('favTeam').innerHTML=teams.map(function(t){return '<option>'+esc(t)+'</option>';}).join('');
  var fav=localStorage.getItem('twelve-fav');if(fav)document.getElementById('favTeam').value=fav;
