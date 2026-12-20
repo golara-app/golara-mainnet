@@ -97,9 +97,9 @@ h3.sec{margin:20px 4px 10px;font-size:18px}
 .msg b{color:var(--grn)}
 input,select{width:100%;padding:13px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--txt);font-size:16px;margin-top:8px}
 .note{color:var(--mut);font-size:13px;text-align:center}
-nav{position:fixed;bottom:72px;right:10px;left:10px;background:var(--nav-bg);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;z-index:10;box-shadow:0 14px 34px var(--shadow)}
+nav{position:fixed;bottom:10px;right:10px;left:10px;pointer-events:auto;touch-action:manipulation;background:var(--nav-bg);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;z-index:1000;box-shadow:0 14px 34px var(--shadow)}
 .nav-in{max-width:480px;margin:0 auto;display:flex;padding:8px 6px}
-nav button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;font-weight:700;cursor:pointer;padding:4px 0}
+nav button{flex:1;pointer-events:auto;touch-action:manipulation;min-height:48px;background:none;border:none;color:var(--mut);font-size:11px;font-weight:700;cursor:pointer;padding:4px 0}
 nav button .ic{display:block;font-size:22px;margin-bottom:2px}
 nav button.on{color:var(--grn)}
 .news-card{display:block;text-decoration:none;color:var(--txt);padding:0;overflow:hidden}
@@ -279,7 +279,7 @@ textarea{width:100%;font-size:16px;box-sizing:border-box;border-radius:14px;padd
 </style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body>
 <div class="toast" id="toast"></div><button id="newsAlert" type="button" onclick="openNewsAlert()" aria-live="polite"></button>
 <div class="app">
-<div class="top"><div class="brand"><img class="logo" src="logo.svg" alt="شعار GOLARA"><div><h1>GOLARA</h1><small>GOLARA ⚽ علّق، توقّع، واكسب</small></div></div>
+<div class="top"><div class="brand"><img class="logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%230A0F22%22/%3E%0A%3Cpath%20d%3D%22M%20341%20150%20A%20142%20142%200%201%200%20341%20362%22%20fill%3D%22none%22%20stroke%3D%22%2322C55E%22%20stroke-width%3D%2256%22/%3E%0A%3Cpath%20d%3D%22M%20252%20256%20H%20374%22%20stroke%3D%22%23F5B301%22%20stroke-width%3D%2256%22%20stroke-linecap%3D%22round%22/%3E%0A%3Ccircle%20cx%3D%22392%22%20cy%3D%22256%22%20r%3D%2236%22%20fill%3D%22%23F4F7FF%22/%3E%0A%3Ccircle%20cx%3D%22392%22%20cy%3D%22256%22%20r%3D%2214%22%20fill%3D%22%230A0F22%22/%3E%0A%3C/svg%3E" alt="شعار GOLARA"><div><h1>GOLARA</h1><small>GOLARA ⚽ علّق، توقّع، واكسب</small></div></div>
 <button class="icon-btn" id="profileTopBtn" type="button" title="بطاقتي — الملف الشخصي" aria-label="بطاقتي — الملف الشخصي" onclick="openProfile()">👤</button>
 <div class="top-actions"><button class="icon-btn" id="themeBtn" title="المظهر" aria-label="المظهر" onclick="cycleTheme()">🌙</button>
 <button class="icon-btn" onclick="openSheet('notifSheet')" aria-label="الصافرات">🔔<span class="dot" id="notifDot"></span></button>
@@ -643,7 +643,7 @@ new MutationObserver(function(muts){
        if(node.nodeValue!==val)node.nodeValue=val;
        _i18nLast.set(node,node.nodeValue);
      }
-   }else{m.addedNodes.forEach(function(nd){if(nd.nodeType===1)i18nWalk(nd);else if(nd.nodeType===3){_i18nOriginals.set(nd,nd.nodeValue);var v=i18nTranslateText(nd.nodeValue);if(nd.nodeValue!==v)nd.nodeValue=v;_i18nLast.set(nd,nd.nodeValue);}});}
+   }else{m.addedNodes.forEach(function(nd){if(nd.nodeType===1){if(currentLang!=='ar'&&!/[\u0600-\u06FF]/.test(nd.textContent||''))return;i18nWalk(nd);}else if(nd.nodeType===3){_i18nOriginals.set(nd,nd.nodeValue);var v=i18nTranslateText(nd.nodeValue);if(nd.nodeValue!==v)nd.nodeValue=v;_i18nLast.set(nd,nd.nodeValue);}});}
  });
  _i18nBusy=false;
 }).observe(document.body,{childList:true,subtree:true,characterData:true});
@@ -1255,9 +1255,9 @@ function saveFav(v){playSound('success',0.6);localStorage.setItem('twelve-fav',v
 function tab(btn,id){
  Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.className='';});btn.className='on';
  ['matches','news','predict','fantasy','commentators','room','profile','matchPage'].forEach(function(s){var el=document.getElementById(s);if(el)el.className=s===id?'on':'';});clearInterval(_centreTimer);
- if(id==='news'){clearNewsUnread();loadNews();checkNewsAuto('open',false);}
- if(id==='fantasy'&&typeof renderFantasy==='function')renderFantasy();
- if(id==='predict'&&typeof renderPredict==='function')renderPredict();
+ if(id==='news'){try{clearNewsUnread();loadNews();checkNewsAuto('open',false);}catch(e){}}
+ if(id==='fantasy'&&typeof renderFantasy==='function'){try{renderFantasy();}catch(e){}}
+ if(id==='predict'&&typeof renderPredict==='function'){try{renderPredict();}catch(e){}}
  window.scrollTo(0,0);
 }
 
@@ -2759,11 +2759,22 @@ function briefText(){
  var list=today(),live=list.filter(function(m){return m.live;}),rel=relevantMatches(),fav=localStorage.getItem('twelve-fav')||'';
  var next=rel.filter(function(m){return !m.done;})[0]||list.filter(function(m){return !m.done;}).sort(function(a,b){return (a.ts||0)-(b.ts||0);})[0];
  var top=list.slice().sort(function(a,b){try{return byImportance(a,b);}catch(e){return (a.ts||0)-(b.ts||0);}})[0];
- var parts=['🤖 موجز VAR: اليوم '+list.length+' مباراة، منها '+live.length+' مباشرة.'];
- if(fav)parts.push('فريق قلبك: '+fav+'.');
- if(next)parts.push((next.live?(rel.length?'مباراتك الجارية: ':'مباراة جارية: '):(rel.length?'أقرب مباراة تهمك: ':'أقرب مباراة اليوم: '))+next.home+' × '+next.away+(next.live?(spoilerOn()?' (النتيجة مخفية بوضع منع الحرق)':' ('+next.hs+' - '+next.as+'، '+next.min+')'):' · '+next.time+' بتوقيت الرياض')+'.');
- else if(top)parts.push('أهم مباراة: '+top.home+' × '+top.away+'.');
- if(pins().length)parts.push('عندك '+pins().length+' مباراة مثبتة.');
+ var L=(window.currentLang||'ar');
+ var T={
+  ar:['🤖 موجز VAR: اليوم ',' مباراة، منها ',' مباشرة.','فريق قلبك: ','مباراتك الجارية: ','مباراة جارية: ','أقرب مباراة تهمك: ','أقرب مباراة اليوم: ',' (النتيجة مخفية بوضع منع الحرق)',' بتوقيت الرياض','أهم مباراة: ','عندك ',' مباراة مثبتة.'],
+  en:['🤖 VAR briefing: ',' matches today, ',' live.','Your heart team: ','Your live match: ','Live match: ','Next match for you: ','Next match today: ',' (score hidden by spoiler mode)',' Riyadh time','Top match: ','You have ',' pinned matches.'],
+  ur:['🤖 VAR بریفنگ: آج ',' میچز، جن میں ',' لائیو۔','آپ کی پسندیدہ ٹیم: ','آپ کا لائیو میچ: ','لائیو میچ: ','آپ کا اگلا میچ: ','آج کا اگلا میچ: ',' (اسکور چھپا ہوا ہے)',' ریاض وقت','اہم میچ: ','آپ کے ',' پن شدہ میچز ہیں۔'],
+  es:['🤖 Resumen VAR: ',' partidos hoy, ',' en vivo.','Tu equipo del corazón: ','Tu partido en vivo: ','Partido en vivo: ','Próximo partido para ti: ','Próximo partido hoy: ',' (marcador oculto)',' hora de Riad','Partido destacado: ','Tienes ',' partidos fijados.'],
+  fr:['🤖 Briefing VAR : ',' matchs aujourd\'hui, ',' en direct.','Ton équipe de cœur : ','Ton match en direct : ','Match en direct : ','Prochain match pour toi : ','Prochain match aujourd\'hui : ',' (score masqué)',' heure de Riyad','Match principal : ','Tu as ',' matchs épinglés.'],
+  pt:['🤖 Resumo VAR: ',' jogos hoje, ',' ao vivo.','Seu time do coração: ','Seu jogo ao vivo: ','Jogo ao vivo: ','Próximo jogo para você: ','Próximo jogo hoje: ',' (placar oculto)',' horário de Riade','Jogo principal: ','Você tem ',' jogos fixados.']
+ }[L]||null;
+ if(!T)T=T_ar_fallback();
+ function T_ar_fallback(){return ['🤖 موجز VAR: اليوم ',' مباراة، منها ',' مباشرة.','فريق قلبك: ','مباراتك الجارية: ','مباراة جارية: ','أقرب مباراة تهمك: ','أقرب مباراة اليوم: ',' (النتيجة مخفية بوضع منع الحرق)',' بتوقيت الرياض','أهم مباراة: ','عندك ',' مباراة مثبتة.'];}
+ var parts=[T[0]+list.length+T[1]+live.length+T[2]];
+ if(fav)parts.push(T[3]+fav+'.');
+ if(next)parts.push((next.live?(rel.length?T[4]:T[5]):(rel.length?T[6]:T[7]))+next.home+' × '+next.away+(next.live?(spoilerOn()?T[8]:' ('+next.hs+' - '+next.as+'، '+next.min+')'):' · '+next.time+T[9])+'.');
+ else if(top)parts.push(T[10]+top.home+' × '+top.away+'.');
+ if(pins().length)parts.push(T[11]+pins().length+T[12]);
  return parts.join(' ');
 }
 function mini(label,value){return '<div class="gnext-mini"><span class="meta">'+safeText(label)+'</span><b>'+safeText(value)+'</b></div>';}
