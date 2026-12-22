@@ -596,11 +596,15 @@ function setLanguage(lang){
  try{if(typeof renderNewsChips==='function')renderNewsChips();}catch(e){}
  try{if(typeof renderNewsClubChips==='function')renderNewsClubChips();}catch(e){}
  try{if(typeof syncProfile==='function')syncProfile();}catch(e){}
+  try{if(typeof loadPiPrice==='function')loadPiPrice();}catch(e){}
+  try{if(typeof syncNotifUI==='function')syncNotifUI();}catch(e){}
  try{if(typeof fillFavTeams==='function')fillFavTeams();}catch(e){}
  try{if(typeof newsLanguageChanged==='function')newsLanguageChanged();else if(typeof loadNews==='function'&&(document.getElementById('news')||{}).className==='on')loadNews(true);}catch(e){}
  setTimeout(i18nApply,50);
 }
 window.setLanguage=setLanguage;window.currentLang=currentLang;window.i18nApply=i18nApply;
+/* نصوص ديناميكية تُبنى بلغة الواجهة أصلاً لا بترجمة لاحقة، حتى لا تعتمد على القاموس/الكاش */
+window.uiStr=function(m){return m[currentLang]||m.en||m.ar;};
 i18nApply();
 /* قواميس VAR وGOLARA Next والمجتمع تُدمج في سكربتات لاحقة، والمحتوى الديناميكي
    يُبنى بعد هذا السكربت: نعيد التطبيق عند اكتمال الصفحة وبعدها بقليل حتى
@@ -943,7 +947,7 @@ function renderPredict(){
   var saved=localStorage.getItem('twelve-pred-'+m.id),locked=matchStarted(m);
   var status=m.done?('🏁 انتهت '+m.hs+' - '+m.as+(saved===null?' · لم تتوقعها':(Number(saved)===predResult(m)?' · توقعك صحيح 🏆 +10 أهداف و+5 KICK':' · توقعك: '+predPickLabel(m,saved))))
     :(locked?'🔒 بدأت المباراة — التوقع مقفل، لا تعديل ولا حذف'+(saved===null?'':' · توقعك: '+predPickLabel(m,saved))
-    :'⏱️ عدّل توقعك بحرية قبل أول صافرة — يُقفل عند بداية المباراة');
+    :uiStr({ar:'⏱️ عدّل توقعك بحرية قبل أول صافرة — يُقفل عند بداية المباراة',en:'⏱️ Edit your pick freely before the first whistle — it locks when the match starts',ur:'⏱️ پہلی سیٹی سے پہلے اپنی پیش گوئی آزادانہ بدلیں — میچ شروع ہوتے ہی بند ہو جاتی ہے',es:'⏱️ Edita tu predicción libremente antes del primer silbato: se cierra al empezar el partido',fr:'⏱️ Modifie ton pronostic librement avant le premier coup de sifflet — il se verrouille au début du match',pt:'⏱️ Edita o teu palpite livremente antes do primeiro apito — fecha quando o jogo começar'}));
   return matchCard(m,false).replace(/<\/div>$/,'')+
   '<div class="row">'+['فوز '+m.home,'تعادل','فوز '+m.away].map(function(t,j){
    return '<button class="'+(saved==j?'on':'')+'" '+(locked?'disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"':'')+' onclick="predict(this,\''+jsq(m.id)+'\','+j+')">'+esc(t)+'</button>';}).join('')+'</div>'+
@@ -1112,7 +1116,7 @@ function renderFantasy(){
   if(!ps.length)return '';
   return '<h3 class="sec">🏆 فانتازي الدوري '+lg+' ('+ps.length+' لاعباً)</h3>'+ps.map(function(p){
    var inSquad=lst.players.indexOf(p.name)>=0;
-   return '<div class="card player"><div><b>'+(p.logo?'<img class="tlogo" src="'+esc(p.logo)+'" alt="" loading="lazy" onerror="this.remove()">':'')+esc(p.name)+'</b><div class="meta">'+esc(p.team)+' · '+esc(p.pos)+' · '+p.pts+' نقطة'+(p.goals!==undefined?' · ⚽ '+p.goals+' · 🎯 '+p.assists:'')+(p.injured?' · 🤕 مصاب':'')+(p.rc>0?' · 🟥 '+p.rc:'')+(p.yc>0?' · 🟨 '+p.yc:'')+'</div></div>'+
+   return '<div class="card player"><div><b>'+(p.logo?'<img class="tlogo" src="'+esc(p.logo)+'" alt="" loading="lazy" onerror="this.remove()">':'')+esc(p.name)+'</b><div class="meta">'+esc(p.team)+' · '+esc(p.pos)+' · '+p.pts+' '+uiStr({ar:'نقطة',en:'points',ur:'پوائنٹس',es:'puntos',fr:'points',pt:'pontos'})+(p.goals!==undefined?' · ⚽ '+p.goals+' · 🎯 '+p.assists:'')+(p.injured?' · 🤕 مصاب':'')+(p.rc>0?' · 🟥 '+p.rc:'')+(p.yc>0?' · 🟨 '+p.yc:'')+'</div></div>'+
    '<div style="text-align:center"><div class="price">'+p.price.toFixed(1)+'M</div>'+
     '<button '+(fantasyLocked(lg)?'disabled ':'')+'onclick="togglePlayer(\''+jsq(p.name)+'\',\''+jsq(lg)+'\')" style="border:none;background:none;color:'+(inSquad?'var(--red)':'var(--grn)')+';font-weight:800;cursor:'+(fantasyLocked(lg)?'not-allowed':'pointer')+';opacity:'+(fantasyLocked(lg)?'.55':'1')+';font-size:15px">'+(fantasyLocked(lg)?'🔒 مقفل':(inSquad?'− إزالة':'+ ضمّه'))+'</button></div></div>';
   }).join('');
@@ -2043,7 +2047,7 @@ function installApp(){
  if(_installPrompt){_installPrompt.prompt();_installPrompt.userChoice.then(function(c){if(c.outcome==='accepted')toast('جاري تنزيل GOLARA على جهازك ⚽');_installPrompt=null;});return;}
  toast('من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» ⬇️');
 }
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});});}
 /* فانتازي حقيقية: لاعبون وإحصائيات فعلية من الدوري السعودي عبر ESPN مجاناً */
 var FANTASY_LEAGUES=[['ksa.1','السعودي'],['eng.1','الإنجليزي'],['esp.1','الإسباني'],['ita.1','الإيطالي'],['ger.1','الألماني'],['fra.1','الفرنسي']];
 var POS_AR={'Goalkeeper':'حارس','Defender':'دفاع','Midfielder':'وسط','Forward':'هجوم'};
@@ -2177,7 +2181,7 @@ function standingsRow(e,i,total){
  return '<div class="st-row" style="border-inline-start:4px solid '+(zone||'transparent')+'"><span class="st-rank '+(i<3?'g'+(i+1):'')+'">'+(i+1)+'</span>'+
   '<span class="st-team">'+((e.team.logos&&e.team.logos[0])?'<img class="tlogo" src="'+esc(e.team.logos[0].href)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'<span class="st-name">'+esc(arTeam(e.team.shortDisplayName||e.team.displayName))+'</span></span>'+
   '<span class="st-stats">لعب '+(st.gamesPlayed||0)+' · ف '+(st.wins||0)+' · ت '+(st.ties||0)+' · خ '+(st.losses||0)+' · فارق '+(st.pointDifferential||0)+'</span>'+
-  '<span class="st-pts">'+(st.points||0)+' نقطة</span></div>';
+  '<span class="st-pts">'+(st.points||0)+' '+uiStr({ar:'نقطة',en:'points',ur:'پوائنٹس',es:'puntos',fr:'points',pt:'pontos'})+'</span></div>';
 }
 function standingsTable(code,name){
  var d=STANDINGS_CACHE[code];
@@ -2225,8 +2229,8 @@ function loadPiPrice(){
  .then(function(r){return r.json();}).then(function(d){
   var pi=d['pi-network'];if(!pi)return;
   var ch=pi.usd_24h_change||0;
-  document.getElementById('piPrice').innerHTML='1 Pi = <b style="color:var(--txt)">$'+pi.usd.toFixed(4)+'</b> · '+pi.sar.toFixed(3)+' ريال · <span style="color:'+(ch>=0?'var(--grn)':'var(--red)')+'">'+(ch>=0?'▲':'▼')+' '+Math.abs(ch).toFixed(2)+'% اليوم</span>';
-  document.getElementById('ardaPrice').textContent='قيمة KICK: كل 100 KICK = 1 Pi، أي 1 KICK ≈ $'+(pi.usd/100).toFixed(5)+' — تتغير قيمتها مع سعر Pi في السوق مثل آلية Pi نفسها.';
+  document.getElementById('piPrice').innerHTML='1 Pi = <b style="color:var(--txt)">$'+pi.usd.toFixed(4)+'</b> · '+pi.sar.toFixed(3)+' '+uiStr({ar:'ريال',en:'SAR',ur:'ریال',es:'SAR',fr:'SAR',pt:'SAR'})+' · <span style="color:'+(ch>=0?'var(--grn)':'var(--red)')+'">'+(ch>=0?'▲':'▼')+' '+Math.abs(ch).toFixed(2)+'% '+uiStr({ar:'اليوم',en:'today',ur:'آج',es:'hoy',fr:"aujourd'hui",pt:'hoje'})+'</span>';
+  document.getElementById('ardaPrice').textContent=uiStr({ar:'قيمة KICK: كل 100 KICK = 1 Pi، أي 1 KICK ≈ $',en:'KICK value: every 100 KICK = 1 Pi, so 1 KICK ≈ $',ur:'KICK کی قیمت: ہر 100 KICK = 1 Pi، یعنی 1 KICK ≈ $',es:'Valor de KICK: cada 100 KICK = 1 Pi, así que 1 KICK ≈ $',fr:'Valeur du KICK : 100 KICK = 1 Pi, donc 1 KICK ≈ $',pt:'Valor do KICK: cada 100 KICK = 1 Pi, ou seja, 1 KICK ≈ $'})+(pi.usd/100).toFixed(5)+uiStr({ar:' — تتغير قيمتها مع سعر Pi في السوق مثل آلية Pi نفسها.',en:' — its value moves with the Pi market price.',ur:' — اس کی قیمت Pi کی مارکیٹ قیمت کے ساتھ بدلتی ہے۔',es:' — su valor se mueve con el precio de mercado de Pi.',fr:' — sa valeur suit le prix de marché du Pi.',pt:' — o seu valor acompanha o preço de mercado do Pi.'});
  }).catch(function(){});
 }
 setTimeout(loadPiPrice,6000);setInterval(function(){if(!document.hidden)loadPiPrice();},60000);
@@ -2339,7 +2343,7 @@ function piPay(amount,memo){
  document.getElementById('favTeam').innerHTML=teams.map(function(t){return '<option>'+esc(t)+'</option>';}).join('');
  var fav=localStorage.getItem('twelve-fav');if(fav)document.getElementById('favTeam').value=fav;
  try{var su=JSON.parse(localStorage.getItem('golara-user')||'null');if(su&&su.name)applyUser(su.name,su.email);}catch(e){}
- if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});}
 })();
 </script>
 <script>
@@ -2644,7 +2648,7 @@ function syncNotifUI(){
  for(var id in map){var el=document.getElementById(id);if(el)el.checked=!!_notifPrefs[map[id]];}
  var st=document.getElementById('notifState');if(!st)return;
  var ps=notifPermissionState();
- st.textContent=!_notifPrefs.enabled?'موقوفة من الإعدادات':ps==='granted'?'✅ مفعّلة':ps==='denied'?'⛔ محجوبة من إعدادات الجهاز/المتصفح':ps==='unsupported'?'غير مدعومة في هذا المتصفح':'بانتظار إذنك — اضغط فعّل الإشعارات';}
+ st.textContent=!_notifPrefs.enabled?uiStr({ar:'موقوفة من الإعدادات',en:'Turned off in settings',ur:'ترتیبات سے بند ہے',es:'Desactivadas en los ajustes',fr:'Désactivées dans les réglages',pt:'Desativadas nas definições'}):ps==='granted'?uiStr({ar:'✅ مفعّلة',en:'✅ Enabled',ur:'✅ فعال ہے',es:'✅ Activadas',fr:'✅ Activées',pt:'✅ Ativadas'}):ps==='denied'?uiStr({ar:'⛔ محجوبة من إعدادات الجهاز/المتصفح',en:'⛔ Blocked in device/browser settings',ur:'⛔ آلہ/براؤزر کی ترتیبات سے مسدود ہے',es:'⛔ Bloqueadas en los ajustes del dispositivo/navegador',fr:"⛔ Bloquées dans les réglages de l'appareil/du navigateur",pt:'⛔ Bloqueadas nas definições do dispositivo/navegador'}):ps==='unsupported'?uiStr({ar:'غير مدعومة في هذا المتصفح',en:'Not supported in this browser',ur:'اس براؤزر میں معاون نہیں',es:'No compatible con este navegador',fr:'Non prises en charge dans ce navigateur',pt:'Não suportadas neste navegador'}):uiStr({ar:'بانتظار إذنك — اضغط فعّل الإشعارات',en:'Waiting for your permission — tap Enable notifications',ur:'آپ کی اجازت کا انتظار ہے — اطلاعات فعال کریں دبائیں',es:'Esperando tu permiso: toca Activar notificaciones',fr:'En attente de ton autorisation — appuie sur Activer les notifications',pt:'A aguardar a tua permissão — toca em Ativar notificações'});}
 function setNotifPref(k,v){_notifPrefs[k]=!!v;_notifPrefs.enabled=true;_notifSave();
  toast(v?'فعّلنا التنبيه 🔔':'أوقفنا التنبيه');}
 window.setNotifPref=setNotifPref;
